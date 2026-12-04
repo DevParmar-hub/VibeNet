@@ -20,6 +20,10 @@ exports.errorHandler = (err, req, res, next) => {
     return res.status(400).json({ message });
   }
   if (err.type === "entity.parse.failed") return res.status(400).json({ message: "Invalid JSON" });
+    if (err.http_code) {
+    console.error("Cloudinary error:", err.http_code, err.message);
+    return res.status(502).json({ message: "Image upload failed, try again" });
+  }
   if (err instanceof AppError) return res.status(err.status).json({ message: err.message });
   console.error(err);
   res.status(500).json({ message: "Internal server error" });
