@@ -1,38 +1,25 @@
-const mongoose = require('mongoose')
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 
-const postSchema = new mongoose.Schema({
-    user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true
-    },
-    username: {
-        type: String,
-        required: true
-    },
-    userImg: {
-        type: String,
-        default: ""
-    },
-    postImg: {
-        type: String,
-        required: true
-    },
-    likes: [{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User"
-    }],
-    caption: {
-        type: String,
-        default: ""
-    },
-    comments: [{
-        text: { type: String, required: true },
-        username: { type: String, required: true },
-        createdAt: { type: Date, default: Date.now },
-        userImg: { type: String, default: "" }
-    }]
-}, { timestamps: true }
-)
+const commentSchema = new Schema(
+  {
+    author: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    text: { type: String, required: true, trim: true, maxlength: 500 },
+  },
+  { timestamps: { createdAt: true, updatedAt: false } }
+);
 
-module.exports = mongoose.model("Posts", postSchema)
+const postSchema = new Schema(
+  {
+    author: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    text: { type: String, trim: true, maxlength: 500, default: "" },
+    image: { type: String, default: "" },
+    likes: [{ type: Schema.Types.ObjectId, ref: "User" }],
+    comments: [commentSchema],
+  },
+  { timestamps: true }
+);
+
+postSchema.index({ author: 1, _id: -1 });
+
+module.exports = mongoose.model("Post", postSchema);

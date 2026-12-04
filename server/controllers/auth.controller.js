@@ -3,6 +3,7 @@ const env = require("../config/env");
 const User = require("../models/User");
 const AppError = require("../utils/AppError");
 const { signAccess, signRefresh } = require("../utils/tokens");
+const { serializeSelf: publicUser } = require("../utils/serializers");
 
 const prod = env.NODE_ENV === "production";
 const clearOpts = {
@@ -12,17 +13,6 @@ const clearOpts = {
   path: "/api/auth",
 };
 const cookieOpts = { ...clearOpts, maxAge: 7 * 24 * 60 * 60 * 1000 };
-
-const publicUser = (u) => ({
-  id: u.id,
-  name: u.name,
-  username: u.username,
-  email: u.email,
-  bio: u.bio,
-  userImg: u.userImg,
-  followersCount: u.followers.length,
-  followingCount: u.following.length,
-});
 
 function startSession(res, user, status = 200) {
   res.cookie("refreshToken", signRefresh(user, user.tokenVersion ?? 0), cookieOpts);
