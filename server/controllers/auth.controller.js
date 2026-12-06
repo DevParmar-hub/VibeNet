@@ -5,13 +5,8 @@ const AppError = require("../utils/AppError");
 const { signAccess, signRefresh } = require("../utils/tokens");
 const { serializeSelf: publicUser } = require("../utils/serializers");
 
-const prod = env.NODE_ENV === "production";
-const clearOpts = {
-  httpOnly: true,
-  secure: prod,
-  sameSite: prod ? "none" : "lax",
-  path: "/api/auth",
-};
+const secure = env.COOKIE_SECURE ? env.COOKIE_SECURE === "true" : env.NODE_ENV === "production";
+const clearOpts = { httpOnly: true, secure, sameSite: "lax", path: "/api/auth" };
 const cookieOpts = { ...clearOpts, maxAge: 7 * 24 * 60 * 60 * 1000 };
 
 function startSession(res, user, status = 200) {
