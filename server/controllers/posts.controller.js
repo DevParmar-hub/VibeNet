@@ -1,11 +1,21 @@
 const Post = require("../models/Post");
 const AppError = require("../utils/AppError");
+const User = require("../models/User");
 const { isObjectId } = require("../utils/ids");
 const { serializePost, serializeComment } = require("../utils/serializers");
 const { AUTHOR_FIELDS, listPosts, loadPost } = require("../services/posts.service");
 
 exports.feed = async (req, res) => {
-  res.json(await listPosts({}, req.query, req.userId));
+  let filter = {};
+  const { scope } = req.query;
+  if (scope === "following") {
+    const me = await User.findById(req.userId).select("following").lean();
+    if (!me) throw new AppError(401, "User no longer exists");
+    filter = { author: { $in: [...me.following, me._id] } };
+  } else if (scope !== undefined && scope !== "all") {
+    throw new AppError(400, "scope must be 'all' or 'following'");
+  }
+  res.json(await listPosts(filter, req.query, req.userId));
 };
 
 exports.create = async (req, res) => {

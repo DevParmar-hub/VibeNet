@@ -20,7 +20,8 @@ export default function usePagedPosts(basePath) {
       try {
         const qs = new URLSearchParams({ limit: "10" });
         if (!reset && cursor) qs.set("cursor", cursor);
-        const data = await api.get(`${basePath}?${qs}`);
+               const sep = basePath.includes("?") ? "&" : "?";
+        const data = await api.get(`${basePath}${sep}${qs}`);
         if (id !== reqId.current) return;
         setPosts((prev) => (reset ? data.posts : [...prev, ...data.posts]));
         setCursor(data.nextCursor);

@@ -141,3 +141,25 @@ test("the username 'me' is reserved", async () => {
   });
   expect(res.status).toBe(400);
 });
+
+test("following feed shows followed users and yourself, not strangers", async () => {
+  const me = await signup();
+  const friend = await signup();
+  const stranger = await signup();
+  await post(friend, "from friend");
+  await post(stranger, "from stranger");
+  await post(me, "from me");
+  await request(app).post(`/api/users/${friend.username}/follow`).set(me.headers);
+
+  const res = await request(app).get("/api/posts?scope=following").set(me.headers);
+  const texts = res.body.posts.map((p) => p.text);
+  expect(texts).toContain("from friend");
+  expect(texts).toContain("from me");
+  expect(texts).not.toContain("from stranger");
+});
+
+test("an invalid feed scope is rejected", async () => {
+  const me = await signup();
+  const res = await request(app).get("/api/posts?scope=everything").set(me.headers);
+  expect(res.status).toBe(400);
+});

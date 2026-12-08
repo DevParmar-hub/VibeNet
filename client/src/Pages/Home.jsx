@@ -1,9 +1,11 @@
 import Post from '../Components/Post.jsx'
 import DevLogo from '../assets/DevLogo.jpeg'
 import usePagedPosts from '../hooks/usePagedPosts'
-
+import { useState } from 'react'
 const Home = () => {
-  const { posts, setPosts, hasMore, loading, error, sentinelRef, loadMore } = usePagedPosts("/api/posts")
+   const [scope, setScope] = useState("all")
+  const { posts, setPosts, hasMore, loading, error, sentinelRef, loadMore } =
+    usePagedPosts(`/api/posts?scope=${scope}`)
 
   const updatePost = (id, patch) =>
     setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)))
@@ -14,11 +16,19 @@ const Home = () => {
       <div className='flex gap-[2.5vw] w-full mr-4 relative'>
         <div className='w-[54vw] ml-7'>
           <div className='pop text-5xl font-bold mb-5 p-4'>Home Stream</div>
+                    <div className='flex gap-3 mb-6 pl-4'>
+            {[["all", "For you"], ["following", "Following"]].map(([key, label]) => (
+              <button key={key} onClick={() => setScope(key)}
+                className={`pop px-5 py-2 rounded-2xl font-semibold transition-colors ${scope === key ? "bg-indigo-700 text-white" : "bg-indigo-100 text-indigo-700 hover:bg-white"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
           {posts.map((p) => (
             <Post key={p.id} post={p} onUpdate={updatePost} onDelete={removePost} />
           ))}
           {!loading && !error && posts.length === 0 && (
-            <div className='pop text-xl text-gray-500 p-4'>No posts yet. Be the first to post something.</div>
+            <div className='pop text-xl text-gray-500 p-4'>{scope === "following" ? "Nothing here yet. Follow people in Discover to fill this feed." : "No posts yet. Be the first to post something."}</div>
           )}
           {error && (
             <div className='pop p-4 text-red-600'>
